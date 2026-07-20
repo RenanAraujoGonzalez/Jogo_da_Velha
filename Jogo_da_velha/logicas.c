@@ -4,16 +4,6 @@ typedef struct{
     int y, x, h, w;
 } botao;
 botao B0, B1, B2, B3, B4, B5, B6, B7, B8, B9;
-
-void view(char tab[][3], int n){
-    printf("=======");
-    for(int i = 0; i < n; i++){
-        for(int j = 0; j < 3; j++)
-            printf("|%c", tab[i][j]);
-        printf("|\n");
-    }
-    printf("=======");
-}
 char *LX[] = {
     "X   X",
     " X X ",
@@ -28,12 +18,50 @@ char *LO[] = {
     "Oo oO",
     " OOO "
 };
-void desenhar(int x, int y, char jogador){
-    if(jogador == 'X'){
-        mvaddch(y + 0, x + 0, 'X');
+char *tabv[] = {
+    "===================",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|-----|-----|-----|",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|-----|-----|-----|",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|     |     |     |",
+    "|     |     |     |",
+    "==================="
+};
+void desenhar(int y, int x, int n, char *fig[]){
+    for(int i = 0; i < n; i++){
+        mvprintw(y + i, x, "%s", fig[i]);
     }
 }
-// O == 0, X == 1
+void desenhartab(int mat[3][3], int LC, int CC){
+    int y, x;
+    desenhar(LC - 9, CC - 9, 19, tabv);
+    for(int i = 0; i < 3; i++){
+        for(int j = 0; j < 3; j++){
+            if(mat[i][j] == 1){
+                y = 6 * i - 8;
+                x = 6 * j - 8;
+                desenhar(LC + y, CC + x, 5, LO);
+            }
+            if(mat[i][j] == 2){
+                y = 6 * i - 8;
+                x = 6 * j - 8;
+                desenhar(LC + y, CC + x, 5, LX);
+            }
+        }
+    }
+}
 int verf_vitoria(int tab[3][3], int jog){
     int vitoria = 1;
     for(int i = 0; i < 3; i++){ //linha
