@@ -2,6 +2,8 @@
 #include <ncurses.h>
 void MODO1(){
      initscr();
+     int LC = LINES / 2, CC = COLS / 2;
+
      scrollok(stdscr, FALSE);
      cbreak();
      noecho();

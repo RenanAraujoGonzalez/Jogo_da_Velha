@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <ncurses.h>
 typedef struct{
-    int y, x, h, w;
+    int y, x;
 } botao;
 botao B0, B1, B2, B3, B4, B5, B6, B7, B8, B9;
 char *LX[] = {
