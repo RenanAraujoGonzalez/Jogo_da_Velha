@@ -10,7 +10,9 @@ int main(){
     if(modo == 1)
         MODO1();
     else if(modo == 0)
-        MODO2();
+        printf("Qual dificuldade: Facil(1); Medio(2); Dificil(3): ");
+        scanf("%d", &modo);
+        MODO2(modo);
     else
         printf("Modo de jogo invalido");
     return 0;
