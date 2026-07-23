@@ -1,26 +1,39 @@
 #include <stdio.h>
 #include <ncurses.h>
+#include "logicas.h"
 void MODO1(){
-     initscr();
-     int LC = LINES / 2, CC = COLS / 2;
-
-     scrollok(stdscr, FALSE);
-     cbreak();
-     noecho();
-     keypad(stdscr, TRUE);
-     mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
-     curs_set(0);
-     while(1) {
-        int max_y, max_x, ch;
-        getmaxyx(stdscr, max_y, max_x);
-        ch = getch();
-        if(ch == KEY_MOUSE){
-            MEVENT event;
-            if(getmouse(&event) == OK){
-
+    int jogador = 2; // X
+    initscr();
+    int LC = LINES / 2, CC = COLS / 2; // Coordenadas centrais da tela do terminal
+    criarbotoes(LC, CC); // criacao dos botoes a serem clicados pelo mouse
+    scrollok(stdscr, FALSE); 
+    cbreak(); 
+    noecho();
+    keypad(stdscr, TRUE);
+    mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
+    curs_set(0);
+    desenhartab(mat, LC, CC);
+    refresh();
+    while(1){
+        if(getch() != KEY_MOUSE)
+            continue;    
+        MEVENT event;
+            if(getmouse(&event) != OK || !botoes(event.y, event.x) || !modtab(mat, jogador, coords))
+                continue;
+            desenhartab(mat, LC, CC);
+            refresh();
+            if(verf_vitoria(mat, jogador)){
+                char jog = (jogador == 1) ? 'O' : 'X';
+                printw("O jogador %c venceu, aperte 'space' para encerrar o jogo", jog);
+                while(getch() != ' ');
+                break;
             }
-        }
-        
-        refresh();
+            if(verf_empate(mat)){
+                printw("Empate, aperte 'space' para encerrar o jogo");
+                while(getch() != ' ');
+                break;
+            }
+        jogador = (jogador == 2) ? 1 : 2;
     }
+    endwin();
 }
