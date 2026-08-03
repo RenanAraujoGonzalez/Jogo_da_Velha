@@ -14,7 +14,7 @@ int main(){
     if(modo == 1)
         MODO1();
     else if(modo == 0){
-        printf("Qual dificuldade: Facil(1); Medio(2); Dificil(3): ");
+        printf("Qual dificuldade: Facil(1); Medio(2); Dificil(3); Impossivel(4): ");
         scanf("%d", &modo);
         MODO2(modo);
     }

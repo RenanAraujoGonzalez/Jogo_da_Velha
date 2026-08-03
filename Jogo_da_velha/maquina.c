@@ -3,7 +3,10 @@
 #include <ncurses.h>
 #include "logicas.h"
 #include "usuario.h"
-int Lmaq, Cmaq, Lmaq2, Cmaq2, Ljog, Cjog, i, j;
+int Lmaq, Cmaq, Lmaq2, Cmaq2, Ljog, Cjog, i, j, k;
+typedef struct{
+        int trecho, lin, col;
+    } local;
 void acharpecas(int tab[][3], int maquina){
     int jogador = (maquina == 1) ? 2 : 1;
     for(i = 0; i < 3; i++){
@@ -20,17 +23,57 @@ void acharpecas(int tab[][3], int maquina){
     }
 }
 void MODO2(int dificuldade){
-    int JA, MJ;
-    if(dificuldade == 1){
-        JA = 70; MJ = 30;
+    int JA, MJ, comeco, chance, LC = LINES / 2, CC = COLS / 2;
+    if(dificuldade == 1)
+        JA = 70;
+    else if(dificuldade == 2)
+        JA = 50;
+    else if(dificuldade = 3)
+        JA = 30;
+    else
+        JA = 0;
+    comeco = 1 + (rand() % 2); // 1 jogador comeca, 2 maquina comeca
+    initscr();
+    criarbotoes(LC, CC); // criacao dos botoes a serem clicados pelo mouse
+    scrollok(stdscr, FALSE); 
+    cbreak(); 
+    noecho();
+    keypad(stdscr, TRUE);
+    mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
+    curs_set(0);
+    desenhartab(mat, LC, CC);
+    refresh();
+    while(1){
+        if(comeco == 1){
+            if(getch() != KEY_MOUSE)
+            continue;    
+            MEVENT event;
+            if(getmouse(&event) != OK || !botoes(event.y, event.x) || !modtab(mat, comeco, coords))
+                continue;
+            desenhartab(mat, LC, CC);
+        }
+        if(comeco == 2){
+            chance = rand() % 100;
+            if(chance < JA){
+                random(tab, )
+            }
+            else{
+
+            }
+        }
+        if(verf_vitoria(mat, comeco)){
+                char jog = (comeco == 1) ? 'O' : 'X';
+                printw("O jogador %c venceu, aperte 'space' para encerrar o jogo", jog);
+                while(getch() != ' ');
+                break;
+            }
+            if(verf_empate(mat)){
+                printw("Empate, aperte 'space' para encerrar o jogo");
+                while(getch() != ' ');
+                break;
+            }
+        comeco = (comeco == 2) ? 1 : 2;
     }
-    else if(dificuldade == 2){
-        JA = 50; MJ = 50;
-    }
-    else{
-        JA = 30; MJ = 70;
-    }
-    
 }
 int finalizarvencendo(int tab[][3], int maquina){ //Melhor jogada
     int LinVazia, ColVazia, cont = 0;
@@ -349,16 +392,6 @@ int VerJogIniUSU(int tab[][3], int maquina){
     }
     
 }
-/*       
-maq 0,0: 0,1; 1,0; 0,2; 2,0
-maq 0,2: 0,1; 1,2; 0,0; 2,2
-maq 2,0: 2,1; 1,0; 0,0; 2,2 
-maq 2,2: 2,1; 1,2; 2,0; 0,2*/
-//Caso1
-//finalizarvencendo
-//Caso1pt2
-//finalizarvencendo
-
 int Caso1(int tab[][3], int maquina){
     acharpecas(tab, maquina);
     if(Lmaq == 0 && Cmaq == 0){
@@ -390,7 +423,6 @@ int Caso1(int tab[][3], int maquina){
         return 1;
     }
 }
-//Caso2, finalizarvencendo, caso2pt2, finalizarvencendo
 int Caso2(int tab[][3], int maquina){
     acharpecas(tab, maquina);
     Lmaq2 = (Ljog == 0) ? 2 : 0;
@@ -461,79 +493,11 @@ int Caso5(int tab[][3], int maquina){
     return 1;
 }
 int MelhorRandom(int tab[][3], int maquina){
-    // analisar se há possivel forca
-    typedef struct{
-        int trecho, lin, col;
-    } local;
     int jogador = (maquina == 1) ? 2 : 1;
-    int i, j, k, z = 0, w = 0, Lmaq, Cmaq, contm = 0, contj = 0, forca = 0, trecholivre = 0;
+    int chance, z = 0, w = 0, x = 0, contm = 0, contj = 0, forca = 0, trecholivre = 0;
     local *v = NULL;
     local *v2 = NULL;
-    for(i = 0; i < 3; i++){
-        for(j = 0; j < 3; j++){
-            if(tab[i][j] == 0){
-                //linha
-                for(k = 0; k < 3; k++){
-                    if(tab[i][k] == jogador){
-                        contj++;
-                        break;
-                    }
-                    if(tab[i][k] == maquina)
-                        contm++;
-                }
-                if(contm != 0 && contj == 0)
-                    forca++;
-                //coluna
-                contm = 0; 
-                contj = 0;
-                for(k = 0; k < 3; k++){
-                    if(tab[k][j] == jogador){
-                        contj++;
-                        break;
-                    }
-                    if(tab[k][j] == maquina){
-                        contm++;
-                    }
-                }
-                if(contm != 0 && contj == 0)
-                    forca++;
-                //diagonal principal
-                contm = 0; 
-                contj = 0;
-                if(i == j){
-                    for(k = 0; k < 3; k++){
-                        if(tab[k][k] == jogador){
-                            contj++;
-                            break;
-                        }
-                        if(tab[k][k] == maquina)
-                            contm++;
-                    }
-                    if(contm != 0 && contj == 0)
-                    forca++;
-                }
-                //diagonal Secundaria
-                contm = 0; 
-                contj = 0;
-                if(i == 2 - j){
-                    for(k = 0; k < 3; k++){
-                        if(tab[k][2 - k] == jogador){
-                            contj++;
-                            break;
-                        }
-                        if(tab[k][2 - k] == maquina)
-                            contm++;
-                    }
-                    if(contm != 0 && contj == 0)
-                    forca++;
-                } 
-            }
-            if(forca == 2){
-                tab[i][j] = maquina;
-                return 1;
-            }
-        }
-    }
+    local *v3 = NULL;
     // analisar se há local com mais trechos livres e com plms uma peca no trecho ou analisar se há local com mais trechos livres
     for(i = 0; i < 3; i++){
         for(j = 0; j < 3; j++){
@@ -599,14 +563,21 @@ int MelhorRandom(int tab[][3], int maquina){
                     z++;
                 }
                 if(trecholivre != 0){
-                    v2 = realloc(v, (w + 1) * sizeof(local));
+                    v2 = realloc(v2, (w + 1) * sizeof(local));
                     v2[w].lin = i;
                     v2[w].col = j;
                     v2[w].trecho = trecholivre;
                     w++;
                 }
+                v3 = realloc(v3, (x + 1) * sizeof(local));
+                v3[x].lin = i;
+                v3[x].col = j;
             }
         }
+    }
+    if(forca == 2){
+        tab[i][j] = maquina;
+        return 1;
     }
     int maior;
     if(v != NULL){
@@ -615,16 +586,37 @@ int MelhorRandom(int tab[][3], int maquina){
             if(v[i].trecho > v[maior].trecho)
                 maior = i;
         tab[v[maior].lin][v[maior].col] = maquina;
+        free(v); free(v2); free(v3);
         return 1;
     }
     if(v2 != NULL){
         maior = 0;
-        for(i = 1; i < z; i++)
+        for(i = 1; i < w; i++)
             if(v2[i].trecho > v2[maior].trecho)
                 maior = i;
         tab[v2[maior].lin][v2[maior].col] = maquina;
+        free(v); free(v2); free(v3);
         return 1;
     }
-
+    chance = rand() % x;
+    tab[v[x].lin][v[x].col] = maquina;
+    free(v); free(v2); free(v3);
+    return 1;
 }
-// tentar reduzir essa função para apenas uma verificação de casa
+int random(int tab[][3], int maquina){
+    int jogador = (maquina == 1) ? 2 : 1;
+    int x = 0;
+    local *v = NULL;
+    for(i = 0; i < 3; i++){
+        for(j = 0; j < 3; j++){
+            if(tab[i][j] == 0){
+                v[x + 1].lin = i;
+                v[x + 1].col = j;
+                x++;
+            }
+        }
+    }
+    int chance = rand() % x;
+    tab[v[chance].lin][v[chance].col] = maquina;
+    return 1;
+}
