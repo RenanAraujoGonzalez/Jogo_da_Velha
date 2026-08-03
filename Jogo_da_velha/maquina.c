@@ -3,6 +3,22 @@
 #include <ncurses.h>
 #include "logicas.h"
 #include "usuario.h"
+int Lmaq, Cmaq, Lmaq2, Cmaq2, Ljog, Cjog, i, j;
+void acharpecas(int tab[][3], int maquina){
+    int jogador = (maquina == 1) ? 2 : 1;
+    for(i = 0; i < 3; i++){
+        for(j = 0; j < 3; j++){
+            if(tab[i][j] == maquina){
+                Lmaq = i;
+                Cmaq = j;
+            }
+            if(tab[i][j] == jogador){
+                Ljog = i;
+                Cjog = j;
+            }
+        }
+    }
+}
 void MODO2(int dificuldade){
     int JA, MJ;
     if(dificuldade == 1){
@@ -17,7 +33,7 @@ void MODO2(int dificuldade){
     
 }
 int finalizarvencendo(int tab[][3], int maquina){ //Melhor jogada
-    int LinVazia, ColVazia, cont = 0, i, j;
+    int LinVazia, ColVazia, cont = 0;
     for(i = 0; i < 3; i++){ //Verificação Horizontal
         for(j = 0; j < 3; j++){
             if(tab[i][j] == 0){
@@ -290,7 +306,7 @@ int VerJogIniUSU(int tab[][3], int maquina){
         }
     }
     if(Ljog == 1 && Cjog == 1)
-        return 4;
+        return 5;
     if(Lmaq == 0 && Cmaq == 0){
         if((Ljog == 0 && Cjog == 1) || (Ljog == 1 && Cjog == 0))
             return 1;
@@ -298,6 +314,8 @@ int VerJogIniUSU(int tab[][3], int maquina){
             return 2;
         if(Ljog == 2 && Cjog == 2)
             return 3;
+        if((Ljog == 2 && Cjog == 1) || (Ljog == 1 && Cjog == 2))
+            return 4;
     }
     if(Lmaq == 0 && Cmaq == 2){
         if((Ljog == 0 && Cjog == 1) || (Ljog == 1 && Cjog == 2))
@@ -306,6 +324,8 @@ int VerJogIniUSU(int tab[][3], int maquina){
             return 2;
         if(Ljog == 2 && Cjog == 0)
             return 3;
+        if((Ljog == 1 && Cjog == 0) || (Ljog == 2 && Cjog == 1))
+            return 4;
     }
     if(Lmaq == 2 && Cmaq == 0){
         if((Ljog == 2 && Cjog == 1) || (Ljog == 1 && Cjog == 0))
@@ -314,6 +334,8 @@ int VerJogIniUSU(int tab[][3], int maquina){
             return 2;
         if(Ljog == 0 && Cjog == 2)
             return 3;
+        if((Ljog == 0 && Cjog == 1) || (Ljog == 1 && Cjog == 2))
+            return 4;
     }
     if(Lmaq == 2 && Cmaq == 2){
         if((Ljog == 2 && Cjog == 1) || (Ljog == 1 && Cjog == 2))
@@ -322,6 +344,8 @@ int VerJogIniUSU(int tab[][3], int maquina){
             return 2;
         if(Ljog == 0 && Cjog == 0)
             return 3;
+        if((Ljog == 0 && Cjog == 1) || (Ljog == 1 && Cjog == 0))
+            return 4;
     }
     
 }
@@ -336,215 +360,105 @@ maq 2,2: 2,1; 1,2; 2,0; 0,2*/
 //finalizarvencendo
 
 int Caso1(int tab[][3], int maquina){
-    int jogador = (maquina == 1) ? 2 : 1;
-    int Lmaq, Cmaq, Ljog, Cjog, i, j;
-    for(i = 0;  i < 3; i++){
-        for(j = 0; j < 3; j++){
-            if(tab[i][j] == maquina){
-                Lmaq = i;
-                Cmaq = j;
-            }
-            if(tab[i][j] == jogador){
-                Ljog = i;
-                Cjog = j;
-            }
-        }
-    }
+    acharpecas(tab, maquina);
     if(Lmaq == 0 && Cmaq == 0){
         if(Ljog == 0 && Cjog == 1)
             tab[2][0] = maquina;
         else
             tab[0][2] = maquina;
-        return 11;
+        return 1;
     }
     else if(Lmaq == 0 && Cmaq == 2){
         if(Ljog == 0 && Cjog == 1)
             tab[2][2] = maquina;
         else
             tab[0][0] = maquina;
-        return 12;
+        return 1;
     }
     else if(Lmaq == 2 && Cmaq == 0){
         if(Ljog == 1 && Cjog == 0)
             tab[2][2] = maquina;
         else
             tab[0][0] = maquina;
-        return 13;
+        return 1;
     }
     else{
         if(Ljog == 1 && Cjog == 2)
             tab[2][0] = maquina;
         else
             tab[0][2] = maquina;
-        return 14;
+        return 1;
     }
-}
-void Caso1PT2(int tab[][3], int maquina, int caso){
-    if(caso == 11)
-        tab[2][2] = maquina;
-    else if(caso == 12)
-        tab[2][0] = maquina;
-    else if(caso == 13)
-        tab[0][2] = maquina;
-    else
-        tab[0][0] = maquina;
 }
 //Caso2, finalizarvencendo, caso2pt2, finalizarvencendo
 int Caso2(int tab[][3], int maquina){
-    int jogador = (maquina == 1) ? 2 : 1;
-    int Ljog, Cjog, Lmaq, Cmaq, Lmaq2, Cmaq2, i, j;
-    for(i = 0; i < 3; i++){
-        for(j = 0; j < 3; j++){
-            if(tab[i][j] == jogador){
-                Ljog = i;
-                Cjog = j;
-            }
-            if(tab[i][j] == jogador){
-                Lmaq = i;
-                Cmaq = j;
-            }
-        }
-    }
-    
+    acharpecas(tab, maquina);
     Lmaq2 = (Ljog == 0) ? 2 : 0;
     Cmaq2 = (Cjog == 0) ? 2 : 0;
     tab[Lmaq2][Cmaq2] = maquina;
-    if(Lmaq == 0 && Cmaq == 0)
-        return 21;
-    else if(Lmaq == 0 && Cmaq == 2)
-        return 22;
-    else if(Lmaq == 2 && Cmaq == 0)
-        return 23;
-    else
-        return 24;
-}
-void Caso2PT2(int tab[][3], int maquina, int caso){
-    if(caso == 1)
-        tab[2][2] = maquina;
-    else if(caso == 2)
-        tab[2][0] = maquina;
-    else if(caso == 3)
-        tab[0][2] = maquina;
-    else
-        tab[0][0] = maquina;
+    return 1;
 }
 int Caso3(int tab[][3], int maquina){
-    int jogador = (maquina == 1) ? 2 : 1;
-    int Ljog, Cjog, i, j;
     int chance = rand() % 2;
-    for(i = 0; i < 3; i++){
-        for(j = 0; j < 3; j++){
-            if(tab[i][j] == jogador){
-                Ljog = i;
-                Cjog = j;
-            }
-        }
-    }
-    if(Ljog == 0 && Cjog == 0){
-        if(chance < 1){
+    acharpecas(tab, maquina);
+    if(Ljog == 0 && Cjog == 0)
+        if(chance < 1)
             tab[0][2] = maquina;
-            return 31;
-        }
-        else{
+        else
             tab[2][0] = maquina;
-            return 32;
-        }
-    }
-    else if(Ljog == 0 && Cjog == 2){
-        if(chance < 1){
+    else if(Ljog == 0 && Cjog == 2)
+        if(chance < 1)
             tab[0][0] = maquina;
-            return 33;
-        }
-        else{
+        else
             tab[2][2] = maquina;
-            return 34;
-        }
-    }
     else if(Ljog == 2 && Cjog == 0)
-        if(chance < 1){
+        if(chance < 1)
             tab[0][0] = maquina;
-            return 33;
-        }
-        else{
+        else
             tab[2][2] = maquina;
-            return 34;
-        }
     else
-        if(chance < 1){
+        if(chance < 1)
             tab[0][2] = maquina;
-            return 31;
-        }
-        else{
+        else
             tab[2][0] = maquina;
-            return 32;
-        }
-}
-void Caso3PT2(int tab[][3], int maquina, int caso){
-    if(caso == 1)
-        tab[2][0] = maquina;
-    else if(caso == 2)
-        tab[0][2] = maquina;
-    else if(caso == 3)
-        tab[2][2] = maquina;
-    else 
-        tab[0][0] = maquina;    
 }
 int Caso4(int tab[][3], int maquina){
-    int Lmaq, Cmaq, Lmaq2, Cmaq2, i, j;
-    for(i = 0; i < 3; i++){
-        for(j = 0; j < 3; j++){
-            if(tab[i][j] == maquina){
-                Lmaq = i;
-                Cmaq = j;
-            }
-        }
+    acharpecas(tab, maquina);
+    if(Lmaq == 0 && Cmaq == 0){
+        if(Ljog == 2 && Cjog == 1)
+            tab[0][2] = maquina;
+        else
+            tab[2][0] = maquina;
+        return 1;
     }
+    else if(Lmaq == 0 && Cmaq == 2){
+        if(Ljog == 2 && Cjog == 1)
+            tab[0][0] = maquina;
+        else
+            tab[2][2] = maquina;
+        return 1;
+    }
+    else if(Lmaq == 2 && Cmaq == 0){
+        if(Ljog == 1 && Cjog == 2)
+            tab[0][0] = maquina;
+        else
+            tab[2][2] = maquina;
+        return 1;
+    }
+    else{
+        if(Ljog == 1 && Cjog == 0)
+            tab[0][2] = maquina;
+        else
+            tab[2][0] = maquina;
+        return 1;
+    }
+}
+int Caso5(int tab[][3], int maquina){
+    acharpecas(tab, maquina);
     Lmaq2 = (Lmaq == 0) ? 2 : 0;
     Cmaq2 = (Cmaq == 0) ? 2 : 0;
     tab[Lmaq2][Cmaq2] = maquina;
-    if(Lmaq == 0 && Cmaq == 0)
-        return 41;
-    else if(Lmaq == 0 && Cmaq == 2)
-        return 42;
-    else if(Lmaq == 2 && Cmaq == 0)
-        return 43;
-    else
-        return 44;
-}
-void Caso4PT2(int tab[][3], int maquina, int caso){
-    int jogador = (maquina == 1) ? 2 : 1;
-    if(caso == 41){
-        if(tab[0][2] == jogador)
-            tab[2][0] = maquina;
-        else if(tab[2][0] == jogador)
-            tab[0][2] = maquina;
-        else
-            BloquearVitoria(tab, maquina);
-    }
-    else if(caso == 42){
-        if(tab[0][0] == jogador)
-            tab[2][2] = maquina;
-        else if(tab[2][2] == jogador)
-            tab[0][0] = maquina;
-        else
-            BloquearVitoria(tab, maquina);
-    }
-    else if(caso == 43){
-        if(tab[0][0] == jogador)
-            tab[2][2] = maquina;
-        else if(tab[2][2] == jogador)
-            tab[0][0] = maquina;
-        else
-            BloquearVitoria(tab, maquina);
-    }
-    else{
-        if(tab[0][2] == jogador)
-            tab[2][0] = maquina;
-        else if(tab[2][0] == jogador)
-            tab[0][2] = maquina;
-        else
-            BloquearVitoria(tab, maquina);
-    }
+    return 1;
 }
 int MelhorRandom(int tab[][3], int maquina){
     // analisar se há possivel forca
