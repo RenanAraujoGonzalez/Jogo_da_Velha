@@ -4,7 +4,7 @@
 #include <time.h>
 #include "logicas.h"
 #include "maquina.h"
-int Lmaq, Cmaq, Lmaq2, Cmaq2, Ljog, Cjog, i, j, k;
+int Lmaq, Cmaq, Lmaq2, Cmaq2, Ljog, Cjog, Ljog2, Cjog2, i, j, k;
 typedef struct{
         int trecho, bloqueio, lin, col;
     } local;
@@ -27,22 +27,26 @@ void acharpecas(int tab[][3], int maquina){
         }
     }
 }
-void random(int tab[][3], int maquina){
-    int jogador = (maquina == 1) ? 2 : 1;
+void aleatorio(int tab[][3], int maquina){
     int x = 0;
     local *v = NULL;
     for(i = 0; i < 3; i++){
         for(j = 0; j < 3; j++){
             if(tab[i][j] == 0){
                 v = realloc(v, (x + 1) * sizeof(local));
-                v[x + 1].lin = i;
-                v[x + 1].col = j;
+                v[x].lin = i;
+                v[x].col = j;
                 x++;
             }
         }
     }
+    if(x == 0){
+        free(v);
+        return;
+    }
     int chance = rand() % x;
     tab[v[chance].lin][v[chance].col] = maquina;
+    free(v);
 }
 void MaquinaComeca(int tab[][3]){ // Melhor Jogada
     int canto = rand() % 4;
@@ -135,17 +139,50 @@ void JIUCantCent(int tab[][3], int maquina){
             tab[2][2] = maquina;
     }
 }
-void JIUCant(int tab[][3], int maquina){
+int JIUCant(int tab[][3], int maquina){
     tab[1][1] = maquina;
+    return 1;
 }
-void JIUCasos(int tab[][3], int maquina){
+int JIUCant2(int tab[][3], int maquina){
+    int jogador = (maquina == 1) ? 2 : 1;
+    for(i = 0; i < 3; i++){
+        for(j = 0; j < 3; j++){
+            if(tab[i][j] == jogador){
+                Ljog = i;
+                Cjog = j;
+            }
+            if(i != Ljog || j != Cjog && tab[i][j] == jogador){
+                Ljog2 = i;
+                Cjog2 = j;
+            }
+        }
+    }
+    if(Ljog || Cjog || Ljog2 || Cjog2)
+        return 0;
+    if(Ljog2 == Ljog || Cjog2 == Cjog)
+        return 0;
+    int chance = rand() % 4;
+    if(chance < 1)
+        tab[0][1] = maquina;
+    else if(chance < 2)
+        tab[1][2] = maquina;
+    else if(chance < 2)
+        tab[2][1] = maquina;
+    else
+        tab[1][0] = maquina;
+    return 1;
+}
+int JIUCasos(int tab[][3], int maquina){
     int caso = JIusuario(tab, maquina);
     if(caso == 1)
         JIUCent(tab, maquina);
     else if(caso == 2) 
         JIUCantCent(tab, maquina);
-    else
+    else{
         JIUCant(tab, maquina);
+        return 4;
+    }
+    return -1;
 }
 int VerJogIniUSU(int tab[][3], int maquina){
     acharpecas(tab, maquina);
@@ -440,14 +477,14 @@ int finalizarvencendo(int tab[][3], int maquina){ //Melhor jogada
             }
             if(tab[i][j] != 0 && tab[i][j] != maquina){
                 cont = 0;
-                goto PULA;
+                goto PULA1;
             }
         }
         if(cont == 1){
             tab[LinVazia][ColVazia] = maquina;
             return 1;
         }
-        PULA:
+        PULA1:
     }
     cont = 0;
     for(i = 0; i < 3; i++){ // Verificação Vertical
@@ -459,14 +496,14 @@ int finalizarvencendo(int tab[][3], int maquina){ //Melhor jogada
             }
             if(tab[j][i] != 0 && tab[j][i] != maquina){
                 cont = 0;
-                goto PULA;
+                goto PULA2;
             }
         }
         if(cont == 1){
             tab[LinVazia][ColVazia] = maquina;
             return 1;
         }
-        PULA:
+        PULA2:
     }
     cont = 0;
 
@@ -478,14 +515,14 @@ int finalizarvencendo(int tab[][3], int maquina){ //Melhor jogada
         }
         if(tab[i][i] != 0 && tab[i][i] != maquina){
             cont = 0;
-            goto PULA;
+            goto PULA3;
         }
     }
     if(cont == 1){
         tab[LinVazia][ColVazia] = maquina;
         return 1;
     }
-    PULA:
+    PULA3:
     cont = 0;
     for(i = 0; i < 3; i++){ // Verifficação Diagonal Secundaria
         if(tab[i][2 - i] == 0){
@@ -495,14 +532,14 @@ int finalizarvencendo(int tab[][3], int maquina){ //Melhor jogada
         }
         if(tab[i][2 - i] != 0 && tab[i][2 - i] != maquina){
             cont = 0;
-            goto PULA;
+            goto PULA4;
         }
     }
     if(cont == 1){
         tab[LinVazia][ColVazia] = maquina;
         return 1;
     }
-    PULA:
+    PULA4:
     return 0;
 }
 int BloquearVitoria(int tab[][3], int maquina){ //Melhor jogada
@@ -517,14 +554,14 @@ int BloquearVitoria(int tab[][3], int maquina){ //Melhor jogada
             }
             if(tab[i][j] != 0 && tab[i][j] != jogador){
                 cont = 0;
-                goto PULA;
+                goto pula1;
             }
         }
         if(cont == 1){
             tab[LinVazia][ColVazia] = maquina;
             return 1;
         }
-        PULA:
+        pula1:
     }
     cont = 0;
     for(i = 0; i < 3; i++){ // Verificação Vertical
@@ -536,14 +573,14 @@ int BloquearVitoria(int tab[][3], int maquina){ //Melhor jogada
             }
             if(tab[j][i] != 0 && tab[j][i] != jogador){
                 cont = 0;
-                goto PULA;
+                goto pula2;
             }
         }
         if(cont == 1){
             tab[LinVazia][ColVazia] = maquina;
             return 1;
         }
-        PULA:
+        pula2:
     }
     cont = 0;
 
@@ -555,14 +592,14 @@ int BloquearVitoria(int tab[][3], int maquina){ //Melhor jogada
         }
         if(tab[i][i] != 0 && tab[i][i] != jogador){
             cont = 0;
-            goto PULA;
+            goto pula3;
         }
     }
     if(cont == 1){
         tab[LinVazia][ColVazia] = maquina;
         return 1;
     }
-    PULA:
+    pula3:
     cont = 0;
     for(i = 0; i < 3; i++){ // Verifficação Diagonal Secundaria
         if(tab[i][2 - i] == 0){
@@ -572,14 +609,14 @@ int BloquearVitoria(int tab[][3], int maquina){ //Melhor jogada
         }
         if(tab[i][2 - i] != 0 && tab[i][2 - i] != jogador){
             cont = 0;
-            goto PULA;
+            goto pula4;
         }
     }
     if(cont == 1){
         tab[LinVazia][ColVazia] = maquina;
         return 1;
     }
-    PULA:
+    pula4:
     return 0;
 }
 void MJ(int tab[][3], int maquina){
@@ -588,12 +625,14 @@ void MJ(int tab[][3], int maquina){
     MelhorRandom(tab, maquina); 
 }
 void MODO2(int dificuldade){
-    int JA, inicio, comeco, jogador, maquina, chance, LC = LINES / 2, CC = COLS / 2;
+    int JA, inicio, comeco, jogador, maquina, chance;
+    initscr();
+    int LC = LINES / 2, CC = COLS / 2;
     if(dificuldade == 1)
         JA = 70;
     else if(dificuldade == 2)
         JA = 50;
-    else if(dificuldade = 3)
+    else if(dificuldade == 3)
         JA = 30;
     else
         JA = 0;
@@ -601,7 +640,6 @@ void MODO2(int dificuldade){
     comeco = inicio;
     maquina = (inicio) ? 1 : 2;
     jogador = (inicio) ? 2 : 1;
-    initscr();
     criarbotoes(LC, CC); // criacao dos botoes a serem clicados pelo mouse
     scrollok(stdscr, FALSE); 
     cbreak(); 
@@ -609,6 +647,12 @@ void MODO2(int dificuldade){
     keypad(stdscr, TRUE);
     mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
     curs_set(0);
+    for(i = 0; i < 3; i++){
+        for(j = 0; j < 3; j++){
+            mat[i][j] = 0;
+        }
+    }
+    clear();
     desenhartab(mat, LC, CC);
     refresh();
     while(1){
@@ -618,18 +662,20 @@ void MODO2(int dificuldade){
             MEVENT event;
             if(getmouse(&event) != OK || !botoes(event.y, event.x) || !modtab(mat, jogador, coords))
                 continue;
-            desenhartab(mat, LC, CC);
         }
         else{ // 0 maquina
             aguardar(500);
             mvprintw(0, 0, "Pensando.");
+            refresh();
             aguardar(500);
             mvprintw(0, 0, "Pensando..");
+            refresh();
             aguardar(500);
             mvprintw(0, 0, "Pensando...");
+            refresh();
             chance = rand() % 100;
             if(chance < JA){ // Aleatorio
-                random(mat, maquina);
+                aleatorio(mat, maquina);
                 if(inicio == 0)
                     inicio = 2;
             }
@@ -639,20 +685,25 @@ void MODO2(int dificuldade){
                     inicio = 2;
                 }
                 else if(inicio == 1){ // jogada inicial jogador
-                    JIUCasos(mat, maquina);
-                    inicio = -1;
+                    inicio = JIUCasos(mat, maquina);
                 }
                 else if(inicio == 2){
                     if(!Casos(mat, maquina))
                         MelhorRandom(mat, maquina);
                     inicio = -1;
                 }
+                else if(inicio == 4){
+                    if(!JIUCant2(mat, maquina))
+                        MelhorRandom(mat, maquina);
+                    inicio = -1;
+                }
                 else
-                    MJ(maquina, mat);
+                    MJ(mat, maquina);
             }
         }
+        desenhartab(mat, LC, CC);
         refresh();
-        if(verf_vitoria(mat, comeco)){
+        if(verf_vitoria(mat, 1) || verf_vitoria(mat, 2)){
                 if(comeco)
                     printw("Você venceu, aperte 'space' para encerrar o jogo");
                 else

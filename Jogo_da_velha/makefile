@@ -13,7 +13,7 @@ logicas.o: logicas.c logicas.h
 	gcc -c logicas.c
 
 maquina.o: maquina.c maquina.h logicas.h
-	gcc -c maquinas.c
+	gcc -c maquina.c
 	
 clean:
 	rm -f *.o main

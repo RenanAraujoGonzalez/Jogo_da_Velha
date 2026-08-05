@@ -3,6 +3,7 @@
 #include "logicas.h"
 void MODO1(){
     int jogador = 2; // X
+    int i, j;
     initscr();
     int LC = LINES / 2, CC = COLS / 2; // Coordenadas centrais da tela do terminal
     criarbotoes(LC, CC); // criacao dos botoes a serem clicados pelo mouse
@@ -12,6 +13,12 @@ void MODO1(){
     keypad(stdscr, TRUE);
     mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
     curs_set(0);
+    for(i = 0; i < 3; i++){
+        for(j = 0; j < 3; j++){
+            mat[i][j] = 0;
+        }
+    }
+    clear();
     desenhartab(mat, LC, CC);
     refresh();
     while(1){

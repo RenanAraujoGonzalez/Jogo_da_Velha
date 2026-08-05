@@ -1,12 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <ncurses.h>
+#include <time.h>
 #include "logicas.h"
 #include "usuario.h"
 #include "maquina.h"
-typedef struct{
-    int y, x;
-} botao;
 int main(){
     int modo;
     srand(time(NULL));
