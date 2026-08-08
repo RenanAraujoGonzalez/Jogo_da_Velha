@@ -156,7 +156,12 @@ int JIUCantos2(int tab[][3], int maquina){
             if(tab[i][j] == jogador){
                 Ljog = i;
                 Cjog = j;
+                break;
             }
+        }
+    }
+    for(i = 0; i < 3; i++){
+        for(j = 0; j < 3; j++){
             if((i != Ljog || j != Cjog) && tab[i][j] == jogador){
                 Ljog2 = i;
                 Cjog2 = j;
@@ -637,17 +642,31 @@ void MODO2(int dificuldade){
                 continue;
         }
         else{ // 0 maquina
-            aguardar(500);
+            aguardar(300);
             mvprintw(0, 0, "Pensando.");
             refresh();
-            aguardar(500);
+            aguardar(300);
             mvprintw(0, 0, "Pensando..");
             refresh();
-            aguardar(500);
+            aguardar(300);
             mvprintw(0, 0, "Pensando...");
             refresh();
+            aguardar(300);
+            mvprintw(0, 0, "Pensando.. ");
+            refresh();
+            aguardar(300);
+            mvprintw(0, 0, "Pensando.     ");
+            refresh();
+            aguardar(300);
+            move(0, 0);
+            clrtoeol();
             chance = rand() % 100;
             if(chance < JA){ // Aleatorio
+                if(dificuldade > 2)
+                    if(MJBasica(mat, maquina)){
+                        inicio = -1;    
+                        goto pula;
+                    }
                 aleatorio(mat, maquina);
                 if(inicio == 1){
                     if(JIusuario(mat, jogador))
@@ -661,7 +680,13 @@ void MODO2(int dificuldade){
             else{   // Melhor Jogada
                 if(!MJBasica(mat, maquina)){
                     if(inicio == 0){ // jogada inicial maquina
-                        MaquinaComeca(mat);
+                        int c = rand() % 5;
+                        if(c > 2)
+                            MaquinaComeca(mat);
+                        else if(c > 1)
+                            mat[1][1] = maquina;
+                        else
+                            aleatorio(mat, maquina);
                         inicio = 2;
                     }
                     else if(inicio == 1){ // jogada inicial jogador
@@ -696,18 +721,19 @@ void MODO2(int dificuldade){
                 }
             }
         }
+        pula:
         desenhartab(mat, LC, CC);
         refresh();
         if(verf_vitoria(mat, 1) || verf_vitoria(mat, 2)){
                 if(comeco)
-                    printw("Você venceu, aperte 'space' para encerrar o jogo");
+                    mvprintw(0, 0, "Você venceu, aperte 'space' para encerrar o jogo");
                 else
-                    printw("Você perdeu, aperte 'space' para encerrar o jogo");
+                    mvprintw(0, 0, "Você perdeu, aperte 'space' para encerrar o jogo");
                 while(getch() != ' ');
                 break;
             }
         if(verf_empate(mat)){
-            printw("Empate, aperte 'space' para encerrar o jogo");
+            mvprintw(0, 0, "Empate, aperte 'space' para encerrar o jogo");
             while(getch() != ' ');
             break;
         }

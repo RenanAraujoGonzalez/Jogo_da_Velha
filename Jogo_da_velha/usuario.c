@@ -31,12 +31,12 @@ void MODO1(){
             refresh();
             if(verf_vitoria(mat, jogador)){
                 char jog = (jogador == 1) ? 'O' : 'X';
-                printw("O jogador %c venceu, aperte 'space' para encerrar o jogo", jog);
+                mvprintw(0, 0, "O jogador %c venceu, aperte 'space' para encerrar o jogo", jog);
                 while(getch() != ' ');
                 break;
             }
             if(verf_empate(mat)){
-                printw("Empate, aperte 'space' para encerrar o jogo");
+                mvprintw(0, 0, "Empate, aperte 'space' para encerrar o jogo");
                 while(getch() != ' ');
                 break;
             }
